@@ -1,0 +1,200 @@
+<!-- ===== Floating Chatbot Widget (Safe CSS - won't affect your page) ===== -->
+<style>
+  /* button */
+  .cb-fab{
+    position:fixed; right:18px; bottom:18px;
+    width:54px; height:54px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#667eea; color:#fff; border:none;
+    box-shadow:0 10px 25px rgba(0,0,0,.18);
+    z-index:9999;
+  }
+  .cb-fab:hover{ filter:brightness(0.95); }
+
+  /* panel */
+  .cb-panel{
+    position:fixed; right:18px; bottom:84px;
+    width:360px; height:520px;
+    background:#fff; border:1px solid #eef0f3;
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.18);
+    display:none; flex-direction:column;
+    overflow:hidden;
+    z-index:9999;
+  }
+  .cb-panel.open{ display:flex; }
+
+  .cb-head{
+    padding:12px 14px; border-bottom:1px solid #eef0f3;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; background:#fff;
+  }
+  .cb-title{ font-weight:700; margin:0; font-size:14px; }
+  .cb-sub{ font-size:12px; color:#6c757d; margin:0; }
+
+  .cb-body{
+    flex:1; background:#fbfbfd; padding:12px;
+    overflow-y:auto;
+  }
+  .cb-bubble{
+    max-width:85%;
+    padding:9px 10px;
+    border-radius:12px;
+    border:1px solid #eef0f3;
+    background:#fff;
+    font-size:13px;
+    margin-bottom:10px;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .cb-bubble.user{
+    margin-left:auto;
+    background:#667eea;
+    color:#fff;
+    border:none;
+  }
+
+  .cb-jobs{
+    border:1px solid #eef0f3;
+    background:#fff;
+    border-radius:12px;
+    padding:10px;
+    margin-top:10px;
+  }
+  .cb-job{
+    border:1px solid #eef0f3;
+    border-radius:10px;
+    padding:9px;
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .cb-job:hover{ background:#f8f9ff; }
+  .cb-muted{ font-size:12px; color:#6c757d; }
+
+  .cb-foot{
+    padding:10px; border-top:1px solid #eef0f3;
+    background:#fff;
+  }
+  .cb-row{ display:flex; gap:8px; }
+  .cb-input{
+    flex:1;
+    border:1px solid #dee2e6;
+    border-radius:10px;
+    padding:9px 10px;
+    outline:none;
+  }
+  .cb-send{
+    border:none;
+    background:#667eea;
+    color:#fff;
+    border-radius:10px;
+    padding:9px 12px;
+  }
+
+  /* mobile */
+  @media (max-width: 430px){
+    .cb-panel{ right:12px; left:12px; width:auto; height:65vh; }
+    .cb-fab{ right:12px; bottom:12px; }
+  }
+</style>
+
+<div id="cbPanel" class="cb-panel">
+  <div class="cb-head">
+    <div>
+      <p class="cb-title">AI Job Assistant</p>
+      <p class="cb-sub">Ask: IT, HR, Finance…</p>
+    </div>
+    <button id="cbClose" class="btn btn-sm btn-outline-secondary" type="button">×</button>
+  </div>
+
+  <div id="cbBody" class="cb-body">
+    <div class="cb-bubble">Hi 👋 Tell me what jobs you want. Example: <b>IT</b>, <b>HR</b>, <b>Finance</b>.</div>
+  </div>
+
+  <div class="cb-foot">
+    <form id="cbForm" class="cb-row">
+      <input id="cbMsg" class="cb-input" placeholder="Type: IT jobs, Finance Muscat..." autocomplete="off">
+      <button class="cb-send" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<button id="cbFab" class="cb-fab" type="button" aria-label="Chatbot">
+  🤖
+</button>
+
+<script>
+  const cbPanel = document.getElementById("cbPanel");
+  const cbFab = document.getElementById("cbFab");
+  const cbClose = document.getElementById("cbClose");
+  const cbBody = document.getElementById("cbBody");
+  const cbForm = document.getElementById("cbForm");
+  const cbMsg = document.getElementById("cbMsg");
+
+  function cbAdd(html, who="bot"){
+    const d = document.createElement("div");
+    d.className = "cb-bubble" + (who==="user" ? " user" : "");
+    d.innerHTML = html;
+    cbBody.appendChild(d);
+    cbBody.scrollTop = cbBody.scrollHeight;
+  }
+
+  function cbAddJobs(jobs){
+    if(!jobs || jobs.length===0) return;
+    const box = document.createElement("div");
+    box.className = "cb-jobs";
+    box.innerHTML = `<div style="font-weight:700;">Jobs Found</div>`;
+    jobs.forEach(j=>{
+      const item = document.createElement("div");
+      item.className = "cb-job";
+      item.innerHTML = `
+        <div>
+          <div style="font-weight:700; font-size:13px;">${j.title}</div>
+          <div class="cb-muted">${j.location} • ${j.category}</div>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" href="/jobs/${j.id}">View</a>
+      `;
+      box.appendChild(item);
+    });
+    cbBody.appendChild(box);
+    cbBody.scrollTop = cbBody.scrollHeight;
+  }
+
+  cbFab.addEventListener("click", ()=>{
+    cbPanel.classList.toggle("open");
+    if(cbPanel.classList.contains("open")) setTimeout(()=>cbMsg.focus(), 50);
+  });
+  cbClose.addEventListener("click", ()=> cbPanel.classList.remove("open"));
+
+  cbForm.addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const message = (cbMsg.value || "").trim();
+    if(!message) return;
+
+    cbAdd(message, "user");
+    cbMsg.value = "";
+
+    try{
+      const res = await fetch("/chatbot/message", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      if(!res.ok){
+        cbAdd(`❌ Server error: ${res.status}`);
+        return;
+      }
+
+      const data = await res.json();
+      cbAdd(data.reply || "...");
+      cbAddJobs(data.jobs || []);
+    }catch(err){
+      cbAdd("❌ Chatbot error. Please try again.");
+    }
+  });
+</script>
+<!-- ===== End Floating Chatbot Widget ===== -->

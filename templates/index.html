@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al Sarouj Company - Recruitment Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  
+
+  <style>
+    :root {
+      --primary: #83f09cff;
+      --secondary: #6c757d;
+      --success: #198754;
+      --danger: #dc3545;
+      --light: #ffffffff;
+      --dark: #212529;
+    }
+
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+    .hero{
+      background: linear-gradient(135deg, #626366ff 0%, #764ba2 100%);
+      color: white;
+      padding: 80px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before{
+      content:'';
+      position:absolute; inset:0;
+      background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,106.7C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+      background-size: cover;
+      opacity: 1;
+    }
+    .hero-content{ position:relative; z-index:1; }
+
+    .job-card{
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+    .job-card:hover{
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .company-logo{
+      width:60px;height:60px;
+      object-fit:contain;
+      background:white;
+      padding:8px;
+      border-radius:8px;
+      border:1px solid #dee2e6;
+    }
+
+    .save-job{ color: var(--secondary); transition: color .2s; }
+    .save-job:hover{ color: var(--primary); }
+    .save-job.saved{ color: var(--primary); }
+
+    footer { background-color: var(--light); margin-top: 80px; }
+    [data-bs-theme="dark"] footer { background-color: #1a1d20; border-top: 1px solid #2d3238; }
+
+    .navbar { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .btn{ padding:10px 24px; font-weight:500; border-radius:8px; }
+    .btn-lg{ padding:14px 32px; }
+  </style>
+</head>
+
+<body data-bs-theme="light">
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-primary" href="/">
+      <i class="bi bi-briefcase-fill me-2"></i>Al Sarouj Recruitment
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#jobs">Jobs</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <button id="themeToggle" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-moon-stars-fill"></i>
+        </button>
+        <a href="/login" class="btn btn-outline-primary btn-sm">Login</a>
+        <a href="/register" class="btn btn-primary btn-sm">Apply Now</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="display-4 fw-bold mb-4">Join the <span class="text-white">Sarouj Company</span> Team</h1>
+        <p class="lead mb-4">Browse open jobs and apply in minutes.</p>
+        <div class="d-flex gap-3">
+          <a href="/register" class="btn btn-light btn-lg">
+            <i class="bi bi-file-earmark-person me-2"></i>Apply Now
+          </a>
+          <a href="#jobs" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-search me-2"></i>Browse Jobs
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- About -->
+<section id="about" class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h3 fw-bold mb-3">About Sarouj Company</h2>
+        <p class="text-secondary mb-3">A leading company seeking to attract the best talent. We adopt a modern recruitment methodology that relies on automation and artificial intelligence to speed up the selection process.</p>
+        <p class="text-secondary">Our platform ensures fairness, transparency, and efficiency in matching candidates with the right opportunities.</p>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="p-4 rounded-4 bg-light shadow-sm">
+          <div class="row text-center">
+            <div class="col-4">
+              <h4 class="text-primary mb-0">120+</h4>
+              <small class="text-secondary">Employees</small>
+            </div>
+            <div class="col-4">
+              <h4 class="text-primary mb-0">35+</h4>
+              <small class="text-secondary">Projects</small>
+            </div>
+            <div class="col-4">
+              <h4 class="text-primary mb-0">8+</h4>
+              <small class="text-secondary">Years</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Jobs -->
+<section id="jobs" class="py-5 bg-light">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <h2 class="h3 fw-bold m-0">Available Jobs</h2>
+
+      <div class="d-flex gap-2">
+        <input type="text" class="form-control form-control-sm" id="searchJobs" placeholder="Search jobs..." style="max-width: 200px;">
+        <select class="form-select form-select-sm" id="filterCategory" style="max-width: 150px;">
+          <option value="">All Categories</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Human Resources">Human Resources</option>
+          <option value="Data & Analytics">Data & Analytics</option>
+        </select>
+      </div>
+
+      <!-- Optional: you can remove this button if you don't have a route for all jobs -->
+      <!-- <a href="/jobs" class="btn btn-primary btn-sm">View All Jobs <i class="bi bi-arrow-right"></i></a> -->
+    </div>
+
+    <div class="row g-4" id="jobsContainer">
+      {% if jobs %}
+        {% for job in jobs %}
+          <div class="col-md-6 col-lg-4 job-item" data-category="{{ job.category or '' }}">
+            <div class="card job-card h-100 shadow-sm">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <img
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect fill='%230d6efd' width='60' height='60' rx='8'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='24' fill='white' font-weight='bold'%3EAS%3C/text%3E%3C/svg%3E"
+                    alt="Company Logo"
+                    class="company-logo"
+                  >
+                  <button class="btn btn-sm btn-link save-job" type="button" onclick="toggleSave(this)">
+                    <i class="bi bi-bookmark"></i>
+                  </button>
+                </div>
+
+                <h5 class="card-title mb-2">{{ job.title }}</h5>
+
+                <p class="text-muted small mb-3">
+                  <i class="bi bi-geo-alt-fill me-1"></i>{{ job.location or 'Oman' }}
+                  {% if job.category %}
+                    <span class="mx-2">•</span>
+                    <i class="bi bi-tag me-1"></i>{{ job.category }}
+                  {% endif %}
+                </p>
+
+                {% if job.description %}
+                  <p class="card-text small text-secondary mb-3">
+                    {{ job.description[:120] }}{% if job.description|length > 120 %}...{% endif %}
+                  </p>
+                {% else %}
+                  <p class="card-text small text-secondary mb-3">
+                    Click to view job details and apply.
+                  </p>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center">
+                  <!-- ✅ FIXED: link uses the clicked job.id -->
+                  <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-primary btn-sm">
+                    View Details <i class="bi bi-arrow-right"></i>
+                  </a>
+
+                  {% if job.deadline %}
+                    <small class="text-muted">Deadline: {{ job.deadline.strftime('%b %d, %Y') }}</small>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="col-12">
+          <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-briefcase" style="font-size: 64px; color: #dee2e6;"></i>
+            <h5 class="mt-3 text-muted">No jobs available right now</h5>
+            <p class="text-muted mb-0">Please check back later.</p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h3 class="h4 fw-bold mb-2">Start your career journey with us at Al Sarouj Construction Company</h3>
+        <p class="text-secondary mb-0">Register, upload your CV, and the system will handle the initial analysis automatically.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="/register" class="btn btn-primary btn-lg">
+          <i class="bi bi-person-plus me-2"></i>Register Now
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <h5 class="fw-bold mb-3">Al Sarouj Company</h5>
+        <p class="text-muted small">Smart recruitment platform connecting talented individuals with great opportunities.</p>
+      </div>
+      <div class="col-md-3 mb-3 mb-md-0">
+        <h6 class="fw-bold mb-3">Quick Links</h6>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a href="/" class="text-decoration-none text-muted">Home</a></li>
+          <li class="mb-2"><a href="#jobs" class="text-decoration-none text-muted">Jobs</a></li>
+          <li class="mb-2"><a href="#about" class="text-decoration-none text-muted">About</a></li>
+          <li class="mb-2"><a href="/login" class="text-decoration-none text-muted">Login</a></li>
+          {% include 'chatbot.html' %}
+
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="fw-bold mb-3">Contact</h6>
+        <ul class="list-unstyled">
+          <li class="mb-2 text-muted small"><i class="bi bi-envelope me-2"></i>info@alsarouj.com</li>
+          <li class="mb-2 text-muted small"><i class="bi bi-telephone me-2"></i>+968 1234 5678</li>
+          <li class="mb-2 text-muted small"><i class="bi bi-geo-alt me-2"></i>Muscat, Oman</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="text-center text-muted small">© 2025 Sarouj Company — Smart Recruitment Platform</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  const html = document.documentElement;
+
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  html.setAttribute('data-bs-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const currentTheme = html.getAttribute('data-bs-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-bs-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
+  });
+
+  function updateThemeIcon(theme) {
+    const icon = themeToggle.querySelector('i');
+    icon.className = theme === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+  }
+
+  // Save job toggle
+  function toggleSave(button) {
+    button.classList.toggle('saved');
+    const icon = button.querySelector('i');
+    icon.className = button.classList.contains('saved') ? 'bi bi-bookmark-fill' : 'bi bi-bookmark';
+  }
+
+  // Job search & filter
+  const searchInput = document.getElementById('searchJobs');
+  const categoryFilter = document.getElementById('filterCategory');
+  const jobsContainer = document.getElementById('jobsContainer');
+
+  function filterJobs() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const category = categoryFilter.value;
+
+    const jobCards = jobsContainer.querySelectorAll('.job-item');
+    jobCards.forEach(card => {
+      const title = card.querySelector('.card-title')?.textContent?.toLowerCase() || '';
+      const cardCategory = card.getAttribute('data-category') || '';
+
+      const matchesSearch = title.includes(searchTerm);
+      const matchesCategory = !category || cardCategory === category;
+
+      card.style.display = (matchesSearch && matchesCategory) ? '' : 'none';
+    });
+  }
+
+  searchInput.addEventListener('input', filterJobs);
+  categoryFilter.addEventListener('change', filterJobs);
+</script>
+</body>
+</html>

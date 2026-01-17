@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Al Sarouj Recruitment</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    [data-bs-theme="dark"] body {
+      background: linear-gradient(135deg, #434343 0%, #000000 100%);
+    }
+
+    .register-container { max-width: 600px; margin: 0 auto; }
+
+    .register-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    [data-bs-theme="dark"] .register-card { background: #1a1d20; color: white; }
+
+    .register-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .register-body { padding: 40px; }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+
+    .btn-register {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 12px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      color: white;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+    }
+
+    .theme-toggle:hover { background: rgba(255,255,255,0.3); }
+
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      padding: 0 20px;
+    }
+
+    .step { flex: 1; text-align: center; position: relative; }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: #dee2e6;
+      z-index: 0;
+    }
+
+    .step:first-child::before { display: none; }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #dee2e6;
+      color: #6c757d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 8px;
+    }
+
+    .step.active .step-number { background: #667eea; color: white; }
+    .step.completed .step-number { background: #198754; color: white; }
+
+    .step-label { font-size: 12px; color: #6c757d; }
+    .step.active .step-label { color: #667eea; font-weight: 600; }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .password-strength {
+      height: 5px;
+      border-radius: 3px;
+      background: #dee2e6;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar { height: 100%; width: 0; transition: all 0.3s; }
+    .strength-weak { width: 33%; background: #dc3545; }
+    .strength-medium { width: 66%; background: #ffc107; }
+    .strength-strong { width: 100%; background: #198754; }
+
+    /* helper for conditional section */
+    .d-none-important { display: none !important; }
+  </style>
+</head>
+<body data-bs-theme="light">
+
+  <button class="theme-toggle" id="themeToggle">
+    <i class="bi bi-moon-stars-fill"></i>
+  </button>
+
+  <div class="register-container">
+    <div class="register-card">
+      <div class="register-header">
+        <h2 class="mb-2">Create Your Account</h2>
+        <p class="mb-0 opacity-75">Join Al Sarouj recruitment platform</p>
+      </div>
+
+      <div class="register-body">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+          <div class="step active">
+            <div class="step-number">1</div>
+            <div class="step-label">Personal Info</div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-label">Education</div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-label">Account</div>
+          </div>
+        </div>
+
+        <form id="registerForm" method="POST" action="/register">
+
+          <!-- Step 1: Personal Information -->
+          <div class="form-section active" id="step1">
+            <h5 class="mb-4">Personal Information</h5>
+
+            <div class="mb-3">
+              <label for="fullName" class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="fullName" name="full_name" required>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="email" class="form-label">Email Address *</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="phone" class="form-label">Phone Number *</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="+968 1234 5678" required>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="dob" class="form-label">Date of Birth *</label>
+                <input type="date" class="form-control" id="dob" name="date_of_birth" required>
+                <small class="text-muted">Age will be calculated automatically</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="gender" class="form-label">Gender *</label>
+                <select class="form-select" id="gender" name="gender" required>
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="nationality" class="form-label">Nationality *</label>
+                <select class="form-select" id="nationality" name="nationality" required>
+                  <option value="">Select nationality</option>
+                  <option value="Omani">Omani</option>
+                  <option value="Indian">Indian</option>
+                  <option value="Pakistani">Pakistani</option>
+                  <option value="Bangladeshi">Bangladeshi</option>
+                  <option value="Filipino">Filipino</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="governorate" class="form-label">Oman Governorate (State) *</label>
+                <select class="form-select" id="governorate" name="governorate" required>
+                  <option value="">Select governorate</option>
+                  <option value="Muscat">Muscat</option>
+                  <option value="Dhofar">Dhofar</option>
+                  <option value="Al Batinah North">Al Batinah North</option>
+                  <option value="Al Batinah South">Al Batinah South</option>
+                  <option value="Al Dakhiliyah">Al Dakhiliyah</option>
+                  <option value="Al Sharqiyah North">Al Sharqiyah North</option>
+                  <option value="Al Sharqiyah South">Al Sharqiyah South</option>
+                  <option value="Al Dhahirah">Al Dhahirah</option>
+                  <option value="Al Wusta">Al Wusta</option>
+                  <option value="Al Buraimi">Al Buraimi</option>
+                  <option value="Musandam">Musandam</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="address" class="form-label">Detailed Address (Optional)</label>
+              <textarea class="form-control" id="address" name="address" rows="2" placeholder="Street, area, building, etc."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary w-100" onclick="nextStep(1)">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Step 2: Education & Experience -->
+          <div class="form-section" id="step2">
+            <h5 class="mb-4">Education & Experience</h5>
+
+            <div class="mb-3">
+              <label for="education" class="form-label">Highest Education Level *</label>
+              <select class="form-select" id="education" name="education_level" required>
+                <option value="">Select education level</option>
+                <option value="High School">High School</option>
+                <option value="Diploma">Diploma</option>
+                <option value="Bachelor">Bachelor's Degree</option>
+                <option value="Master">Master's Degree</option>
+                <option value="PhD">PhD</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="major" class="form-label">Major / Field of Study *</label>
+                <select class="form-select" id="major" name="major" required>
+                  <option value="">Select major</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Technology/Science">Technology/Science</option>
+                  <option value="Business/Management">Business/Management</option>
+                  <option value="Archives & Records Management">Archives & Records Management</option>
+                  <option value="Architecture">Architecture</option>
+                  <option value="Finance/Accounting">Finance/Accounting</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="gpa" class="form-label">GPA (out of 4.0)</label>
+                <input type="number" class="form-control" id="gpa" name="gpa" step="0.01" min="0" max="4" placeholder="3.50">
+                <small class="text-muted">Used for CV analysis</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="university" class="form-label">University / Institution</label>
+              <input type="text" class="form-control" id="university" name="university">
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="experience" class="form-label">Years of Experience *</label>
+                <select class="form-select" id="experience" name="years_experience" required>
+                  <option value="">Select experience</option>
+                  <option value="0">Fresh Graduate</option>
+                  <option value="1">1 Year</option>
+                  <option value="2">2 Years</option>
+                  <option value="3">3 Years</option>
+                  <option value="4">4 Years</option>
+                  <option value="5">5+ Years</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="workingStatus" class="form-label">Currently Working? *</label>
+                <select class="form-select" id="workingStatus" name="working_status" required>
+                  <option value="">Select</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row" id="currentJobRow">
+              <div class="col-md-12 mb-3">
+                <label for="currentJob" class="form-label">Current Job Title</label>
+                <input type="text" class="form-control" id="currentJob" name="current_job" placeholder="e.g., Accountant, Engineer...">
+              </div>
+            </div>
+
+            <!-- Salary fields (only if working = Yes) -->
+            <div id="salarySection" class="d-none-important">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="currentSalary" class="form-label">Current Salary (OMR) *</label>
+                  <input type="number" class="form-control" id="currentSalary" name="current_salary"
+                         min="0" step="1" placeholder="e.g., 600">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="expectedSalary" class="form-label">Expected Salary (OMR) *</label>
+                  <input type="number" class="form-control" id="expectedSalary" name="expected_salary"
+                         min="0" step="1" placeholder="e.g., 800">
+                </div>
+              </div>
+              <small class="text-muted d-block mb-2">Salary fields are required only if you select “Currently Working = Yes”.</small>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary" onclick="prevStep(2)">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+              <button type="button" class="btn btn-primary flex-grow-1" onclick="nextStep(2)">
+                Next <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Account Setup -->
+          <div class="form-section" id="step3">
+            <h5 class="mb-4">Account Setup</h5>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password *</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password" required>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
+                  <i class="bi bi-eye" id="passwordIcon"></i>
+                </button>
+              </div>
+              <div class="password-strength">
+                <div class="password-strength-bar" id="strengthBar"></div>
+              </div>
+              <small class="text-muted">At least 8 characters</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirm Password *</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="confirmPassword" name="confirm_password" required>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                  <i class="bi bi-eye" id="confirmPasswordIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                <label class="form-check-label" for="terms">
+                  I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                </label>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary" onclick="prevStep(3)">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+              <button type="submit" class="btn btn-register flex-grow-1">
+                <i class="bi bi-check-circle me-2"></i>Create Account
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="text-center mt-4">
+          <p class="mb-0">Already have an account? <a href="/login" class="text-decoration-none">Sign in</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/" class="text-white text-decoration-none">
+        <i class="bi bi-arrow-left me-2"></i>Back to Home
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let currentStep = 1;
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-bs-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = html.getAttribute('data-bs-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-bs-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+      const icon = themeToggle.querySelector('i');
+      icon.className = theme === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+    }
+
+    // Step navigation
+    function nextStep(step) {
+      if (validateStep(step)) {
+        document.getElementById(`step${step}`).classList.remove('active');
+        document.getElementById(`step${step + 1}`).classList.add('active');
+
+        document.querySelectorAll('.step')[step - 1].classList.add('completed');
+        document.querySelectorAll('.step')[step].classList.add('active');
+        currentStep = step + 1;
+      }
+    }
+
+    function prevStep(step) {
+      document.getElementById(`step${step}`).classList.remove('active');
+      document.getElementById(`step${step - 1}`).classList.add('active');
+
+      document.querySelectorAll('.step')[step - 1].classList.remove('active');
+      document.querySelectorAll('.step')[step - 2].classList.remove('completed');
+      currentStep = step - 1;
+    }
+
+    function validateStep(step) {
+      const section = document.getElementById(`step${step}`);
+      const inputs = section.querySelectorAll('input[required], select[required]');
+      let valid = true;
+
+      inputs.forEach(input => {
+        if (!input.value) {
+          input.classList.add('is-invalid');
+          valid = false;
+        } else {
+          input.classList.remove('is-invalid');
+        }
+      });
+
+      // extra validation: if working = Yes, salaries must be filled
+      if (step === 2) {
+        const working = document.getElementById('workingStatus').value;
+        if (working === 'Yes') {
+          const currentSalary = document.getElementById('currentSalary');
+          const expectedSalary = document.getElementById('expectedSalary');
+
+          [currentSalary, expectedSalary].forEach(el => {
+            if (!el.value) {
+              el.classList.add('is-invalid');
+              valid = false;
+            } else {
+              el.classList.remove('is-invalid');
+            }
+          });
+        }
+      }
+
+      return valid;
+    }
+
+    // Password toggle
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      const icon = document.getElementById(`${fieldId}Icon`);
+
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+      } else {
+        field.type = 'password';
+        icon.className = 'bi bi-eye';
+      }
+    }
+
+    // Password strength indicator
+    document.getElementById('password').addEventListener('input', function() {
+      const password = this.value;
+      const strengthBar = document.getElementById('strengthBar');
+
+      let strength = 0;
+      if (password.length >= 8) strength++;
+      if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+      if (password.match(/[0-9]/)) strength++;
+      if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+      strengthBar.className = 'password-strength-bar';
+      if (strength >= 1) strengthBar.classList.add('strength-weak');
+      if (strength >= 3) {
+        strengthBar.classList.remove('strength-weak');
+        strengthBar.classList.add('strength-medium');
+      }
+      if (strength >= 4) {
+        strengthBar.classList.remove('strength-medium');
+        strengthBar.classList.add('strength-strong');
+      }
+    });
+
+    // Password match validation
+    document.getElementById('confirmPassword').addEventListener('input', function() {
+      const password = document.getElementById('password').value;
+      if (this.value !== password) {
+        this.classList.add('is-invalid');
+      } else {
+        this.classList.remove('is-invalid');
+      }
+    });
+
+    // Working status -> toggle salary section + required attributes
+    const workingStatus = document.getElementById('workingStatus');
+    const salarySection = document.getElementById('salarySection');
+    const currentSalary = document.getElementById('currentSalary');
+    const expectedSalary = document.getElementById('expectedSalary');
+
+    workingStatus.addEventListener('change', () => {
+      const isWorking = workingStatus.value === 'Yes';
+
+      if (isWorking) {
+        salarySection.classList.remove('d-none-important');
+        currentSalary.setAttribute('required', 'required');
+        expectedSalary.setAttribute('required', 'required');
+      } else {
+        salarySection.classList.add('d-none-important');
+        currentSalary.removeAttribute('required');
+        expectedSalary.removeAttribute('required');
+        currentSalary.value = '';
+        expectedSalary.value = '';
+        currentSalary.classList.remove('is-invalid');
+        expectedSalary.classList.remove('is-invalid');
+      }
+    });
+
+    // Form submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+        return false;
+      }
+
+      const submitBtn = this.querySelector('button[type="submit"]');
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...';
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

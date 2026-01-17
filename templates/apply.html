@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply - Al Sarouj Recruitment</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+  <style>
+    body{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    [data-bs-theme="dark"] body{
+      background: linear-gradient(135deg, #434343 0%, #000000 100%);
+    }
+
+    .apply-container{ max-width: 950px; margin: 0 auto; }
+
+    .apply-card{
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.30);
+      overflow: hidden;
+    }
+    [data-bs-theme="dark"] .apply-card{
+      background: #1a1d20;
+      color: white;
+    }
+
+    .apply-header{
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 28px 28px;
+    }
+
+    .apply-body{ padding: 28px; }
+
+    .theme-toggle{
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+    }
+    .theme-toggle:hover{ background: rgba(255,255,255,0.3); }
+
+    .info-tile{
+      background: #f8f9fa;
+      border: 1px solid #eef0f3;
+      border-radius: 12px;
+      padding: 16px;
+      height: 100%;
+    }
+    [data-bs-theme="dark"] .info-tile{
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .badge-soft{
+      background: rgba(102, 126, 234, 0.12);
+      color: #667eea;
+      border: 1px solid rgba(102, 126, 234, 0.20);
+      font-weight: 600;
+    }
+
+    .form-control:focus, .form-select:focus{
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+
+    .btn-apply{
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 12px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .btn-apply:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      color: white;
+    }
+
+    .file-drop{
+      border: 2px dashed #cfd6df;
+      border-radius: 12px;
+      padding: 18px;
+      background: #fff;
+    }
+    [data-bs-theme="dark"] .file-drop{
+      background: rgba(255,255,255,0.02);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .small-muted{ opacity: .85; }
+  </style>
+</head>
+
+<body data-bs-theme="light">
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <i class="bi bi-moon-stars-fill"></i>
+  </button>
+
+  <div class="apply-container">
+    <div class="apply-card">
+
+      <!-- Header -->
+      <div class="apply-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h2 class="mb-1">Apply for Job</h2>
+            <p class="mb-0 opacity-75">Upload your CV and submit your application</p>
+          </div>
+          <a href="/jobs/{{ job.id }}" class="btn btn-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Job
+          </a>
+        </div>
+      </div>
+
+      <div class="apply-body">
+        <!-- Job info -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="info-tile">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                  <div class="text-muted small">
+                    <i class="bi bi-geo-alt me-1"></i>{{ job.location or 'Oman' }}
+                    {% if job.category %}
+                      <span class="mx-2">•</span>
+                      <i class="bi bi-tag me-1"></i>{{ job.category }}
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if job.is_active %}
+                  <span class="badge badge-soft">Open</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Closed</span>
+                {% endif %}
+              </div>
+
+              {% if job.description %}
+                <hr class="my-3">
+                <p class="mb-0 small text-muted">{{ job.description }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="info-tile">
+              <h6 class="fw-bold mb-2">Quick Info</h6>
+              <div class="small text-muted">
+                <div class="d-flex justify-content-between">
+                  <span><i class="bi bi-calendar2 me-1"></i>Posted</span>
+                  <span>{{ job.posted_date.strftime('%b %d, %Y') if job.posted_date else '—' }}</span>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                  <span><i class="bi bi-hourglass-split me-1"></i>Deadline</span>
+                  <span>{{ job.deadline.strftime('%b %d, %Y') if job.deadline else '—' }}</span>
+                </div>
+
+                {% if job.salary_min or job.salary_max %}
+                  <div class="d-flex justify-content-between mt-2">
+                    <span><i class="bi bi-cash-coin me-1"></i>Salary</span>
+                    <span>
+                      {% if job.salary_min %}{{ job.salary_min }}{% else %}—{% endif %}
+                      -
+                      {% if job.salary_max %}{{ job.salary_max }}{% else %}—{% endif %}
+                      OMR
+                    </span>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apply form -->
+        <form method="POST" action="/apply/{{ job.id }}" enctype="multipart/form-data" id="applyForm">
+          <div class="row g-3">
+            <div class="col-lg-7">
+              <div class="info-tile">
+                <h6 class="fw-bold mb-3">
+                  <i class="bi bi-upload me-2"></i>Upload Your CV
+                </h6>
+
+                <div class="file-drop mb-2">
+                  <label for="cv" class="form-label fw-semibold mb-2">CV File *</label>
+                  <input
+                    class="form-control"
+                    type="file"
+                    id="cv"
+                    name="cv"
+                    accept=".pdf,.doc,.docx"
+                    required
+                  >
+                  <small class="text-muted d-block mt-2 small-muted">
+                    Allowed: PDF, DOC, DOCX • Max size: 16MB
+                  </small>
+                </div>
+
+                <div class="alert alert-info mt-3 mb-0">
+                  <i class="bi bi-lightbulb-fill me-2"></i>
+                  Tip: Make sure your CV includes your education, experience, and contact details.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-5">
+              <div class="info-tile">
+                <h6 class="fw-bold mb-3">
+                  <i class="bi bi-chat-left-text me-2"></i>Message (Optional)
+                </h6>
+
+                <label for="notes" class="form-label">Short message to HR</label>
+                <textarea
+                  class="form-control"
+                  id="notes"
+                  name="notes"
+                  rows="6"
+                  placeholder="Example: I am excited to apply for this role..."
+                ></textarea>
+
+                <div class="mt-3 d-flex gap-2">
+                  <button type="submit" class="btn btn-apply flex-grow-1" id="submitBtn">
+                    <i class="bi bi-check-circle me-2"></i>Submit Application
+                  </button>
+                </div>
+
+                <small class="text-muted d-block mt-3">
+                  By submitting, you confirm the information is correct.
+                </small>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="text-center mt-4">
+          <a href="/" class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-1"></i>Back to Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-bs-theme', savedTheme);
+    updateThemeIcon(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = html.getAttribute('data-bs-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-bs-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+
+    function updateThemeIcon(theme) {
+      const icon = themeToggle.querySelector('i');
+      icon.className = theme === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+    }
+
+    // Submit loading state
+    document.getElementById('applyForm').addEventListener('submit', function(e) {
+      const cv = document.getElementById('cv');
+      if (!cv || !cv.value) {
+        e.preventDefault();
+        alert('Please upload your CV first.');
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+      btn.disabled = true;
+    });
+  </script>
+</body>
+</html>

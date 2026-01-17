@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit User - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;background:#f5f7fa;}
+    .sidebar{min-height:100vh;background:#fff;box-shadow:2px 0 10px rgba(0,0,0,.05);}
+    .sidebar-nav{list-style:none;padding:0;}
+    .sidebar-nav li a{display:flex;align-items:center;padding:12px 20px;color:#6c757d;text-decoration:none;transition:all .3s;}
+    .sidebar-nav li a:hover,.sidebar-nav li a.active{background:rgba(102,126,234,.1);color:#667eea;border-left:3px solid #667eea;}
+    .sidebar-nav li a i{margin-right:12px;font-size:18px;}
+    .cardx{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05);}
+    .section-title{font-weight:700;display:flex;align-items:center;gap:10px;margin:0;}
+    .section-title i{color:#667eea;}
+    hr.soft{border-color:#050201;}
+  </style>
+</head>
+
+<body data-bs-theme="light">
+{% set js = user.jobseeker %}
+
+<div class="d-flex">
+  <!-- Sidebar -->
+  <div class="sidebar col-md-3 col-lg-2 p-3">
+    <div class="mb-4">
+      <h5 class="fw-bold text-primary"><i class="bi bi-shield-fill me-2"></i>Admin Panel</h5>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li><a href="/admin/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+      <li><a href="/admin/users" class="active"><i class="bi bi-people"></i>Users</a></li>
+      <li><a href="/admin/jobs"><i class="bi bi-briefcase"></i>Job Postings</a></li>
+    </ul>
+
+    <div class="mt-auto pt-4">
+      <a href="/logout" class="sidebar-nav-link text-danger">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="flex-grow-1 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Edit User</h3>
+        <p class="text-muted mb-0">Update jobseeker information</p>
+      </div>
+
+      <a href="/admin/users" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+    </div>
+
+    <div class="cardx">
+      <form method="POST" action="/admin/users/edit/{{ user.id }}">
+        <!-- ================= Account Info ================= -->
+        <div class="mb-3">
+          <h5 class="section-title"><i class="bi bi-person-badge"></i>Account Info</h5>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <input class="form-control" name="full_name" required value="{{ user.full_name or '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Email *</label>
+            <input class="form-control" type="email" name="email" required value="{{ user.email or '' }}">
+          </div>
+
+          <!-- keep jobseeker only -->
+          <input type="hidden" name="user_type" value="jobseeker">
+        </div>
+
+        <hr class="soft my-4">
+
+        <!-- ================= Personal Info ================= -->
+        <div class="mb-3">
+          <h5 class="section-title"><i class="bi bi-card-text"></i>Personal Information</h5>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Phone *</label>
+            <input class="form-control" name="phone" required value="{{ js.phone if js else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Date of Birth *</label>
+            <input class="form-control" type="date" name="date_of_birth" required
+              value="{{ js.date_of_birth.strftime('%Y-%m-%d') if js and js.date_of_birth else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Gender *</label>
+            <select class="form-select" name="gender" required>
+              <option value="">Select gender</option>
+              <option value="Male" {% if js and js.gender=='Male' %}selected{% endif %}>Male</option>
+              <option value="Female" {% if js and js.gender=='Female' %}selected{% endif %}>Female</option>
+              <option value="Prefer not to say" {% if js and js.gender=='Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Nationality *</label>
+            <select class="form-select" name="nationality" required>
+              <option value="">Select nationality</option>
+              <option value="Omani" {% if js and js.nationality=='Omani' %}selected{% endif %}>Omani</option>
+              <option value="Indian" {% if js and js.nationality=='Indian' %}selected{% endif %}>Indian</option>
+              <option value="Pakistani" {% if js and js.nationality=='Pakistani' %}selected{% endif %}>Pakistani</option>
+              <option value="Bangladeshi" {% if js and js.nationality=='Bangladeshi' %}selected{% endif %}>Bangladeshi</option>
+              <option value="Filipino" {% if js and js.nationality=='Filipino' %}selected{% endif %}>Filipino</option>
+              <option value="Other" {% if js and js.nationality=='Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Oman Governorate (State) *</label>
+            <select class="form-select" name="governorate" required>
+              <option value="">Select governorate</option>
+              {% set gov = js.governorate if js else '' %}
+              <option value="Muscat" {% if gov=='Muscat' %}selected{% endif %}>Muscat</option>
+              <option value="Dhofar" {% if gov=='Dhofar' %}selected{% endif %}>Dhofar</option>
+              <option value="Al Batinah North" {% if gov=='Al Batinah North' %}selected{% endif %}>Al Batinah North</option>
+              <option value="Al Batinah South" {% if gov=='Al Batinah South' %}selected{% endif %}>Al Batinah South</option>
+              <option value="Al Dakhiliyah" {% if gov=='Al Dakhiliyah' %}selected{% endif %}>Al Dakhiliyah</option>
+              <option value="Al Sharqiyah North" {% if gov=='Al Sharqiyah North' %}selected{% endif %}>Al Sharqiyah North</option>
+              <option value="Al Sharqiyah South" {% if gov=='Al Sharqiyah South' %}selected{% endif %}>Al Sharqiyah South</option>
+              <option value="Al Dhahirah" {% if gov=='Al Dhahirah' %}selected{% endif %}>Al Dhahirah</option>
+              <option value="Al Wusta" {% if gov=='Al Wusta' %}selected{% endif %}>Al Wusta</option>
+              <option value="Al Buraimi" {% if gov=='Al Buraimi' %}selected{% endif %}>Al Buraimi</option>
+              <option value="Musandam" {% if gov=='Musandam' %}selected{% endif %}>Musandam</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Detailed Address</label>
+            <textarea class="form-control" name="address" rows="2">{{ js.address if js and js.address else '' }}</textarea>
+          </div>
+        </div>
+
+        <hr class="soft my-4">
+
+        <!-- ================= Education & Experience ================= -->
+        <div class="mb-3">
+          <h5 class="section-title"><i class="bi bi-mortarboard"></i>Education & Experience</h5>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Highest Education Level *</label>
+            <select class="form-select" name="education_level" required>
+              <option value="">Select education level</option>
+              {% set edu = js.education_level if js else '' %}
+              <option value="High School" {% if edu=='High School' %}selected{% endif %}>High School</option>
+              <option value="Diploma" {% if edu=='Diploma' %}selected{% endif %}>Diploma</option>
+              <option value="Bachelor" {% if edu=='Bachelor' %}selected{% endif %}>Bachelor's Degree</option>
+              <option value="Master" {% if edu=='Master' %}selected{% endif %}>Master's Degree</option>
+              <option value="PhD" {% if edu=='PhD' %}selected{% endif %}>PhD</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Major / Field of Study *</label>
+            <select class="form-select" name="major" required>
+              <option value="">Select major</option>
+              {% set maj = js.major if js else '' %}
+              <option value="Engineering" {% if maj=='Engineering' %}selected{% endif %}>Engineering</option>
+              <option value="Technology/Science" {% if maj=='Technology/Science' %}selected{% endif %}>Technology/Science</option>
+              <option value="Business/Management" {% if maj=='Business/Management' %}selected{% endif %}>Business/Management</option>
+              <option value="Archives & Records Management" {% if maj=='Archives & Records Management' %}selected{% endif %}>Archives & Records Management</option>
+              <option value="Architecture" {% if maj=='Architecture' %}selected{% endif %}>Architecture</option>
+              <option value="Finance/Accounting" {% if maj=='Finance/Accounting' %}selected{% endif %}>Finance/Accounting</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">GPA (out of 4.0)</label>
+            <input class="form-control" type="number" step="0.01" min="0" max="4"
+                   name="gpa" value="{{ js.gpa if js and js.gpa is not none else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">University / Institution</label>
+            <input class="form-control" name="university" value="{{ js.university if js else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Years of Experience *</label>
+            {% set exp = js.years_experience if js and js.years_experience is not none else 0 %}
+            <select class="form-select" name="years_experience" required>
+              <option value="0" {% if exp==0 %}selected{% endif %}>Fresh Graduate</option>
+              <option value="1" {% if exp==1 %}selected{% endif %}>1 Year</option>
+              <option value="2" {% if exp==2 %}selected{% endif %}>2 Years</option>
+              <option value="3" {% if exp==3 %}selected{% endif %}>3 Years</option>
+              <option value="4" {% if exp==4 %}selected{% endif %}>4 Years</option>
+              <option value="5" {% if exp>=5 %}selected{% endif %}>5+ Years</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Currently Working? *</label>
+            {% set ws = js.working_status if js else '' %}
+            <select class="form-select" name="working_status" required>
+              <option value="">Select</option>
+              <option value="Yes" {% if ws=='Yes' %}selected{% endif %}>Yes</option>
+              <option value="No" {% if ws=='No' %}selected{% endif %}>No</option>
+            </select>
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Current Job Title</label>
+            <input class="form-control" name="current_job" value="{{ js.current_job if js else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Current Salary (OMR)</label>
+            <input class="form-control" type="number" min="0" step="1"
+                   name="current_salary" value="{{ js.current_salary if js and js.current_salary is not none else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Expected Salary (OMR)</label>
+            <input class="form-control" type="number" min="0" step="1"
+                   name="expected_salary" value="{{ js.expected_salary if js and js.expected_salary is not none else '' }}">
+          </div>
+        </div>
+
+        <hr class="soft my-4">
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary">
+            <i class="bi bi-check2-circle me-1"></i>Save Changes
+          </button>
+          <a class="btn btn-outline-secondary" href="/admin/users">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

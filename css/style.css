@@ -1,0 +1,8 @@
+
+:root{ --brand:#44b17b; }
+.hero{ background: linear-gradient(135deg, rgba(13,110,253,.08), rgba(13,110,253,.02)); }
+.hero-card{ backdrop-filter: blur(3px); }
+.job-card{ transition: .2s ease; }
+.job-card:hover{ transform: translateY(-4px); }
+.dropzone{ cursor: pointer; border-style: dashed !important; background: rgba(13,110,253,.03); }
+[data-bs-theme="dark"] .hero{ background: linear-gradient(135deg, rgba(13,110,253,.15), rgba(13,110,253,.05)); }

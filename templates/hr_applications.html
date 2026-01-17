@@ -1,0 +1,357 @@
+<!-- hr_applications.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Applications - Al Sarouj</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { font-family:-apple-system, BlinkMacSystemFont,"Segoe UI",Roboto,Arial; background:#f5f7fa; }
+    .sidebar { min-height:100vh; background:white; box-shadow:2px 0 10px rgba(0,0,0,0.05); }
+    .sidebar-nav { list-style:none; padding:0; }
+    .sidebar-nav li a { display:flex; align-items:center; padding:12px 20px; color:#6c757d; text-decoration:none; transition:all .3s; }
+    .sidebar-nav li a:hover, .sidebar-nav li a.active { background:rgba(102,126,234,0.1); color:#667eea; border-left:3px solid #667eea; }
+    .sidebar-nav li a i { margin-right:12px; font-size:18px; }
+    .cardx { background:white; border-radius:12px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+    .job-item { border:1px solid #eef0f3; border-radius:12px; padding:14px; margin-bottom:10px; background:white; cursor:pointer; }
+    .job-item.active { border-color:#667eea; box-shadow:0 6px 18px rgba(102,126,234,0.15); }
+    .applicant-row { border:1px solid #eef0f3; border-radius:12px; padding:16px; margin-bottom:10px; background:white; }
+    .badge-soft { background:rgba(102,126,234,0.12); color:#667eea; }
+    .status-pill { font-weight:600; }
+  </style>
+</head>
+<body data-bs-theme="light">
+<div class="d-flex">
+  <!-- Sidebar -->
+  <div class="sidebar col-md-3 col-lg-2 p-3">
+    <div class="mb-4">
+      <h5 class="fw-bold text-primary"><i class="bi bi-briefcase-fill me-2"></i>Al Sarouj HR</h5>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="/hr/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+      <li><a href="/hr/applications" class="active"><i class="bi bi-file-text"></i>Applications</a></li>
+      <li><a href="/hr/jobs"><i class="bi bi-briefcase"></i>Job Postings</a></li>
+    </ul>
+    <div class="mt-auto pt-4">
+      <a href="/logout" class="sidebar-nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="flex-grow-1 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1">Applications</h3>
+        <p class="text-muted mb-0">Select a job to view applicants and filter them</p>
+      </div>
+      <button id="themeToggle" class="btn btn-outline-secondary">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+    </div>
+
+    <div class="row g-3">
+      <!-- Left: Jobs list -->
+      <div class="col-lg-4">
+        <div class="cardx">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">My Posted Jobs</h5>
+            <a href="/hr/jobs" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus me-1"></i>New Job</a>
+          </div>
+
+          {% if jobs %}
+            {% for job in jobs %}
+              <a href="/hr/applications?job_id={{ job.id }}" class="text-decoration-none text-dark">
+                <div class="job-item {% if selected_job and selected_job.id == job.id %}active{% endif %}">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <div class="fw-semibold">{{ job.title }}</div>
+                      <div class="text-muted small">
+                        <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+                      </div>
+                    </div>
+                    <div class="text-muted small text-end">
+                      <div>{{ job.created_at.strftime('%b %d') if job.created_at else '' }}</div>
+                      <div class="badge badge-soft mt-1">{{ job.app_count or 0 }} apps</div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4">
+              <i class="bi bi-briefcase" style="font-size:46px; color:#dee2e6;"></i>
+              <p class="text-muted mt-2 mb-0">No jobs posted yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right: Filters + Applicants -->
+      <div class="col-lg-8">
+        <div class="cardx mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="fw-bold mb-0">
+                {% if selected_job %}Applicants: {{ selected_job.title }}{% else %}Applicants{% endif %}
+              </h5>
+              <div class="text-muted small">
+                {% if selected_job %}
+                  <i class="bi bi-geo-alt me-1"></i>{{ selected_job.location }}
+                {% else %}
+                  Select a job from the left to view applicants.
+                {% endif %}
+              </div>
+            </div>
+            {% if selected_job %}
+              <span class="badge text-bg-light">
+                Job Requirements:
+                GPA {% if selected_job.req_gpa_min %}≥ {{ selected_job.req_gpa_min }}{% else %}Any{% endif %}
+                • Exp {% if selected_job.req_experience_min == 0 %}Fresh Grad{% elif selected_job.req_experience_min %}{{ selected_job.req_experience_min }}+{% else %}Any{% endif %}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if selected_job %}
+          <!-- Filters (GET) -->
+          <div class="cardx mb-3">
+            <form method="GET" action="/hr/applications">
+              <input type="hidden" name="job_id" value="{{ selected_job.id }}">
+
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Gender</label>
+                  <select class="form-select" name="gender">
+                    <option value="Both" {% if filters.gender == 'Both' or not filters.gender %}selected{% endif %}>Both</option>
+                    <option value="Male" {% if filters.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if filters.gender == 'Female' %}selected{% endif %}>Female</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">GPA (Minimum)</label>
+                  <select class="form-select" name="gpa_min">
+                    <option value="">Any</option>
+                    <option value="2.0" {% if filters.gpa_min == '2.0' %}selected{% endif %}>2.0 and above</option>
+                    <option value="2.5" {% if filters.gpa_min == '2.5' %}selected{% endif %}>2.5 and above</option>
+                    <option value="3.0" {% if filters.gpa_min == '3.0' %}selected{% endif %}>3.0 and above</option>
+                    <option value="3.5" {% if filters.gpa_min == '3.5' %}selected{% endif %}>3.5 and above</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Years of Experience</label>
+                  <select class="form-select" name="exp_min">
+                    <option value="">Any</option>
+                    <option value="0" {% if filters.exp_min == '0' %}selected{% endif %}>Fresh Graduate (0 only)</option>
+                    <option value="1" {% if filters.exp_min == '1' %}selected{% endif %}>1 year and above</option>
+                    <option value="2" {% if filters.exp_min == '2' %}selected{% endif %}>2 years and above</option>
+                    <option value="3" {% if filters.exp_min == '3' %}selected{% endif %}>3 years and above</option>
+                    <option value="4" {% if filters.exp_min == '4' %}selected{% endif %}>4 years and above</option>
+                    <option value="5" {% if filters.exp_min == '5' %}selected{% endif %}>5+ years and above</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Nationality (Select multiple)</label>
+                  <select class="form-select" name="nationality" multiple size="6">
+                    {% set selected_nats = filters.nationality or [] %}
+                    <option value="Omani" {% if 'Omani' in selected_nats %}selected{% endif %}>Omani</option>
+                    <option value="Indian" {% if 'Indian' in selected_nats %}selected{% endif %}>Indian</option>
+                    <option value="Pakistani" {% if 'Pakistani' in selected_nats %}selected{% endif %}>Pakistani</option>
+                    <option value="Bangladeshi" {% if 'Bangladeshi' in selected_nats %}selected{% endif %}>Bangladeshi</option>
+                    <option value="Filipino" {% if 'Filipino' in selected_nats %}selected{% endif %}>Filipino</option>
+                    <option value="Other" {% if 'Other' in selected_nats %}selected{% endif %}>Other</option>
+                  </select>
+                  <small class="text-muted">Hold Ctrl (Windows) / Cmd (Mac) to select multiple</small>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Highest Education Level (Select multiple)</label>
+                  <select class="form-select" name="education" multiple size="6">
+                    {% set selected_edu = filters.education or [] %}
+                    <option value="High School" {% if 'High School' in selected_edu %}selected{% endif %}>High School</option>
+                    <option value="Diploma" {% if 'Diploma' in selected_edu %}selected{% endif %}>Diploma</option>
+                    <option value="Bachelor" {% if 'Bachelor' in selected_edu %}selected{% endif %}>Bachelor's Degree</option>
+                    <option value="Master" {% if 'Master' in selected_edu %}selected{% endif %}>Master's Degree</option>
+                    <option value="PhD" {% if 'PhD' in selected_edu %}selected{% endif %}>PhD</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Major / Field of Study (Select multiple)</label>
+                  <select class="form-select" name="major" multiple size="6">
+                    {% set selected_major = filters.major or [] %}
+                    <option value="Engineering" {% if 'Engineering' in selected_major %}selected{% endif %}>Engineering</option>
+                    <option value="Technology/Science" {% if 'Technology/Science' in selected_major %}selected{% endif %}>Technology/Science</option>
+                    <option value="Business/Management" {% if 'Business/Management' in selected_major %}selected{% endif %}>Business/Management</option>
+                    <option value="Archives & Records Management" {% if 'Archives & Records Management' in selected_major %}selected{% endif %}>Archives & Records Management</option>
+                    <option value="Architecture" {% if 'Architecture' in selected_major %}selected{% endif %}>Architecture</option>
+                    <option value="Finance/Accounting" {% if 'Finance/Accounting' in selected_major %}selected{% endif %}>Finance/Accounting</option>
+                  </select>
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+                  <button class="btn btn-primary">
+                    <i class="bi bi-funnel me-2"></i>Apply Filters
+                  </button>
+                  <a class="btn btn-outline-secondary" href="/hr/applications?job_id={{ selected_job.id }}">Reset</a>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Applicants List -->
+          <div class="cardx">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold mb-0">Applicants ({{ applicants|length if applicants else 0 }})</h6>
+              <small class="text-muted">Filtered results</small>
+            </div>
+
+            {% if applicants %}
+              {% for app in applicants %}
+                {% set js = app.user.jobseeker %}
+                <div class="applicant-row">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold">{{ app.user.full_name }}</div>
+
+                      <div class="text-muted small">
+                        {% if js %}
+                          {{ js.nationality or '—' }}
+                          • {{ js.governorate or '—' }}
+                          • Edu: {{ js.education_level or '—' }}
+                          • Major: {{ js.major or '—' }}
+                        {% else %}
+                          No jobseeker profile data.
+                        {% endif %}
+                      </div>
+
+                      <div class="mt-2 d-flex flex-wrap gap-2">
+                        {% if js and js.gpa is not none %}
+                          <span class="badge badge-soft">GPA: {{ js.gpa }}</span>
+                        {% endif %}
+                        {% if js %}
+                          <span class="badge badge-soft">Exp: {{ js.years_experience }}</span>
+                        {% endif %}
+
+                        <span class="badge
+                          {% if app.status == 'pending' %}text-bg-warning
+                          {% elif app.status == 'reviewing' %}text-bg-info
+                          {% elif app.status == 'accepted' %}text-bg-success
+                          {% else %}text-bg-danger{% endif %}">
+                          {{ app.status|capitalize }}
+                        </span>
+
+                        {% if app.cv_score is not none %}
+                          <span class="badge text-bg-light">CV Score: {{ app.cv_score }}/100</span>
+                        {% endif %}
+                      </div>
+
+                      {% if app.notes %}
+                        <div class="mt-2 small text-muted">
+                          <i class="bi bi-journal-text me-1"></i>{{ app.notes }}
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <div class="text-end">
+                      <button class="btn btn-sm btn-outline-secondary" onclick="reviewApplication({{ app.id }})">
+                        <i class="bi bi-pencil-square me-1"></i>Review
+                      </button>
+
+                      {% if js and js.cv_file_path %}
+                        <a class="btn btn-sm btn-outline-primary mt-2" href="/{{ js.cv_file_path }}" target="_blank">
+                          <i class="bi bi-download me-1"></i>CV
+                        </a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-center py-5">
+                <i class="bi bi-people" style="font-size:56px; color:#dee2e6;"></i>
+                <h6 class="mt-3 text-muted">No applicants found</h6>
+                <p class="text-muted mb-0">Try changing the filters.</p>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Review Application</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="reviewForm" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Application Status</label>
+            <select class="form-select" name="status" required>
+              <option value="pending">Pending</option>
+              <option value="reviewing">Under Review</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea class="form-control" name="notes" rows="3" placeholder="Internal notes about this applicant..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById('themeToggle');
+  const html = document.documentElement;
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  html.setAttribute('data-bs-theme', savedTheme);
+  updateThemeIcon(savedTheme);
+
+  themeToggle.addEventListener('click', () => {
+    const currentTheme = html.getAttribute('data-bs-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-bs-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
+  });
+
+  function updateThemeIcon(theme) {
+    const icon = themeToggle.querySelector('i');
+    icon.className = theme === 'light' ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+  }
+
+  // Review modal open + set action
+  function reviewApplication(appId) {
+    const form = document.getElementById('reviewForm');
+    form.action = `/hr/application/${appId}/update`;
+
+    const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+    modal.show();
+  }
+</script>
+</body>
+</html>
